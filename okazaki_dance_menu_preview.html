@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OKAZAKI / DANCE — NUI Menu Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --tint-bg: rgba(255, 255, 255, 0.14);
+      --tint-surface: rgba(255, 255, 255, 0.16);
+      --tint-surface-strong: rgba(255, 255, 255, 0.24);
+      --tint-row: rgba(255, 255, 255, 0.12);
+      --tint-row-hover: rgba(255, 255, 255, 0.22);
+      --tint-border: rgba(255, 255, 255, 0.34);
+      --tint-accent: rgba(255, 255, 255, 0.72);
+      --tint-veil: rgba(255, 255, 255, 0.12);
+      --tint-text: #ffffff;
+      --tint-muted: rgba(255, 255, 255, 0.86);
+    }
+
+    html,
+    body {
+      background: transparent;
+      user-select: none;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Optional checkerboard preview mode for inspecting transparency */
+    body.preview-checker {
+      background-color: #0b0d12;
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.05) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    /* Compact menu shell with rich texture */
+    .menu-shell {
+      position: relative;
+      overflow: hidden;
+      background: var(--tint-bg);
+      border-color: var(--tint-border);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .menu-bg-tint-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.28) 76%),
+        var(--tint-veil);
+      pointer-events: none;
+      transition: background 0.22s ease;
+    }
+
+    /* Fine metallic + carbon weave micro-texture across shell */
+    .menu-bg-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.035) 0px,
+          rgba(255, 255, 255, 0.035) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(0, 0, 0, 0.08) 0px,
+          rgba(0, 0, 0, 0.08) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        radial-gradient(rgba(255, 255, 255, 0.06) 0.75px, transparent 0.75px);
+      background-size: 8px 8px, 8px 8px, 5px 5px;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .menu-content-layer {
+      position: relative;
+      z-index: 3;
+    }
+
+    /* Textured surfaces for tabs, cards, and panels */
+    .card-texture {
+      background-color: var(--tint-surface);
+      background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(0, 0, 0, 0.12) 100%),
+        repeating-linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.04) 0px,
+          rgba(255, 255, 255, 0.04) 1px,
+          transparent 1px,
+          transparent 5px
+        );
+      border-color: var(--tint-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .card-texture:hover {
+      background-color: var(--tint-surface-strong);
+      border-color: var(--tint-accent);
+    }
+
+    .tab-card.active {
+      background-color: var(--tint-surface-strong);
+      background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(0, 0, 0, 0.08) 100%),
+        repeating-linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.06) 0px,
+          rgba(255, 255, 255, 0.06) 1px,
+          transparent 1px,
+          transparent 5px
+        );
+      border-color: var(--tint-accent);
+      box-shadow:
+        0 0 0 1px var(--tint-border),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    /* Horizontal sliding viewport & track (4 pages => 400% track, 25% per page) */
+    .slide-viewport {
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .slide-track {
+      display: flex;
+      width: 400%;
+      transform: translateX(0%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide-page {
+      width: 25%;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    /* Compact translucent rows with micro-weave texture */
+    .glass-row {
+      background-color: var(--tint-row);
+      background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.1) 100%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 1px,
+          transparent 1px,
+          transparent 6px
+        );
+      border-color: var(--tint-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .glass-row:hover {
+      background-color: var(--tint-row-hover);
+    }
+
+    /* Textured action button */
+    .red-action-btn {
+      background-color: var(--tint-surface);
+      background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(0, 0, 0, 0.16) 100%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.04) 0px,
+          rgba(255, 255, 255, 0.04) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      border-color: var(--tint-border);
+      color: var(--tint-text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .red-action-btn:hover {
+      background-color: var(--tint-surface-strong);
+      border-color: var(--tint-accent);
+    }
+
+    /* Compact custom switch */
+    .menu-switch {
+      position: relative;
+      display: inline-block;
+      width: 30px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .menu-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .menu-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--tint-border);
+      transition: 0.18s ease;
+      border-radius: 9999px;
+    }
+
+    .menu-slider::before {
+      position: absolute;
+      content: "";
+      height: 10px;
+      width: 10px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      transition: 0.18s ease;
+      border-radius: 9999px;
+    }
+
+    .menu-switch input:checked + .menu-slider {
+      background-color: var(--tint-surface-strong);
+      border-color: var(--tint-accent);
+    }
+
+    .menu-switch input:checked + .menu-slider::before {
+      transform: translateX(14px);
+    }
+
+    /* Compact custom range slider */
+    input[type="range"].menu-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid var(--tint-border);
+      outline: none;
+    }
+
+    input[type="range"].menu-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 1.5px solid var(--tint-accent);
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    input[type="range"].menu-range::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 1.5px solid var(--tint-accent);
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Thin dark scrollbar */
+    .panel-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+
+    .panel-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .panel-scroll::-webkit-scrollbar-thumb {
+      background: var(--tint-border);
+      border-radius: 9999px;
+    }
+
+    .player-item.selected {
+      background-color: var(--tint-surface-strong);
+      border-color: var(--tint-accent);
+    }
+
+    .tint-swatch {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .tint-swatch.active {
+      transform: scale(1.12);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.65), 0 0 8px rgba(255, 255, 255, 0.65);
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle corner controls: Backdrop toggle -->
+  <div class="fixed top-2 right-2 z-50 flex items-center gap-1">
+    <button
+      id="backdropToggleBtn"
+      type="button"
+      title="Toggle preview backdrop"
+      class="px-2 py-0.5 rounded-md bg-black/55 hover:bg-black/75 text-[10px] font-medium text-white/80 hover:text-white border border-white/15 backdrop-blur-sm transition cursor-pointer"
+    >
+      Dark Check
+    </button>
+  </div>
+
+  <!-- Centered Compact Menu Wrapper -->
+  <div class="w-full h-full flex items-center justify-center p-2 sm:p-3">
+    <div
+      id="menuContainer"
+      class="menu-shell w-full max-w-[450px] rounded-2xl border text-white flex flex-col"
+    >
+      <!-- Textured Tint Layer Inside Menu -->
+      <div id="menuBgTintVeil" class="menu-bg-tint-veil" aria-hidden="true"></div>
+      <div id="menuBgGrain" class="menu-bg-grain" aria-hidden="true"></div>
+
+      <!-- Foreground Menu Content -->
+      <div class="menu-content-layer flex flex-col">
+        <!-- Compact Top Banner -->
+        <div class="relative w-full h-24 overflow-hidden border-b border-white/20 bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-950">
+          <img
+            id="bannerGif"
+            src="https://i.ibb.co/N6qf2dtb/okazaki.gif"
+            alt="OKAZAKI / DANCE Banner"
+            onerror="this.style.display='none';"
+            class="w-full h-full object-cover opacity-80"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex items-end justify-between px-3 py-2">
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold tracking-wide text-white leading-none truncate">
+                OKAZAKI / DANCE
+              </div>
+              <div class="text-[9px] font-semibold tracking-wider text-white/80 mt-0.5 truncate">
+                CREATED.BY:Knoxxdawgz
+              </div>
+            </div>
+            <span
+              id="statusToast"
+              class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-black/55 border border-white/20 text-white opacity-0 transition-opacity duration-200 shrink-0"
+            >
+              Ready
+            </span>
+          </div>
+        </div>
+
+        <!-- Compact Banner Switcher (URL or File Upload) -->
+        <div class="px-2.5 pt-1.5">
+          <div class="glass-row border rounded-lg px-2 py-1 flex items-center gap-1.5">
+            <input
+              id="bannerUrlInput"
+              type="text"
+              placeholder="Paste banner image/GIF URL..."
+              class="flex-1 min-w-0 bg-black/30 border border-white/20 rounded px-1.5 py-0.5 text-[9px] text-white placeholder-white/55 focus:outline-none focus:border-white/60"
+            />
+            <button
+              id="applyBannerUrlBtn"
+              type="button"
+              class="red-action-btn px-2 py-0.5 rounded border text-[9px] font-semibold shrink-0 transition cursor-pointer"
+            >
+              Set
+            </button>
+            <label
+              for="bannerFileInput"
+              title="Upload image or GIF from device"
+              class="red-action-btn px-2 py-0.5 rounded border text-[9px] font-semibold shrink-0 transition cursor-pointer"
+            >
+              File
+            </label>
+            <input
+              id="bannerFileInput"
+              type="file"
+              accept="image/*"
+              class="hidden"
+            />
+            <button
+              id="resetBannerBtn"
+              type="button"
+              title="Reset to default banner"
+              class="red-action-btn px-1.5 py-0.5 rounded border text-[9px] font-semibold shrink-0 transition cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Visible Rounded-Full Textured Top Tabs with Horizontal Scroll / Slide to Reach Remaining -->
+        <div class="px-2.5 pt-1.5 pb-1.5 bg-transparent">
+          <div class="flex items-center gap-1">
+            <button
+              id="tabsScrollLeftBtn"
+              type="button"
+              title="Slide tabs left"
+              class="red-action-btn w-5 h-7 rounded-full border text-[10px] font-bold flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              ‹
+            </button>
+
+            <div id="topTabsViewport" class="flex-1 overflow-x-auto panel-scroll">
+              <div class="grid grid-flow-col auto-cols-[calc((100%-0.5rem)/3)] gap-1 items-stretch min-w-full">
+                <button
+                  type="button"
+                  data-index="0"
+                  data-tab="Self"
+                  class="tab-card card-texture active h-full border rounded-full px-1.5 py-1 flex flex-col items-center justify-center text-center transition cursor-pointer"
+                >
+                  <span class="text-[10px] font-bold text-white leading-tight">Self</span>
+                  <span class="text-[8px] text-white/85 mt-0.5 leading-tight truncate max-w-full">Player &amp; Car</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-index="1"
+                  data-tab="Online"
+                  class="tab-card card-texture h-full border rounded-full px-1.5 py-1 flex flex-col items-center justify-center text-center transition cursor-pointer"
+                >
+                  <span class="text-[10px] font-bold text-white leading-tight">Online</span>
+                  <span class="text-[8px] text-white/85 mt-0.5 leading-tight truncate max-w-full">Players</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-index="2"
+                  data-tab="Combat"
+                  class="tab-card card-texture h-full border rounded-full px-1.5 py-1 flex flex-col items-center justify-center text-center transition cursor-pointer"
+                >
+                  <span class="text-[10px] font-bold text-white leading-tight">Combat</span>
+                  <span class="text-[8px] text-white/85 mt-0.5 leading-tight truncate max-w-full">Defense</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-index="3"
+                  data-tab="TxMenu"
+                  class="tab-card card-texture h-full border rounded-full px-1.5 py-1 flex flex-col items-center justify-center text-center transition cursor-pointer"
+                >
+                  <span class="text-[10px] font-bold text-white leading-tight">TxMenu</span>
+                  <span class="text-[8px] text-white/85 mt-0.5 leading-tight truncate max-w-full">Tx tools</span>
+                </button>
+              </div>
+            </div>
+
+            <button
+              id="tabsScrollRightBtn"
+              type="button"
+              title="Slide tabs right"
+              class="red-action-btn w-5 h-7 rounded-full border text-[10px] font-bold flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              ›
+            </button>
+          </div>
+        </div>
+
+        <!-- Manual-Click-Only Transparent Color Switcher (11 Colors) -->
+        <div class="px-2.5 pb-1.5">
+          <div class="glass-row border rounded-lg px-2 py-1 flex items-center justify-between gap-1.5">
+            <span id="activeTintLabel" class="text-[9px] font-semibold text-white/90 shrink-0">
+              Tint: White
+            </span>
+            <div id="tintSwatches" class="flex items-center gap-1 flex-wrap justify-end">
+              <button type="button" data-tint="white" title="White" class="tint-swatch active w-3.5 h-3.5 rounded-full border border-white/70 bg-white/90 cursor-pointer"></button>
+              <button type="button" data-tint="red" title="Red" class="tint-swatch w-3.5 h-3.5 rounded-full border border-white/50 bg-red-500 cursor-pointer"></button>
+              <button type="button" data-tint="blue" title="Blue" class="tint-swatch w-3.5 h-3.5 rounded-full border border-white/50 bg-blue-500 cursor-pointer"></button>
+              <button type="button" data-tint="green" title="Green" class="tint-swatch w-3.5 h-3.5 rounded-full border border-white/50 bg-green-500 cursor-pointer"></button>
+              <button type="button" data-tint="black" title="Black" class="tint-swatch w-3.5 h-3.5 rounded-full border border-white/50 bg-neutral-950 cursor-pointer"></button>
+              <button type="button" data-tint="gray" title="Gray" class="tint-swatch w-3.5 h-3.5 rounded-full border border-white/50 bg-neutral-400 cursor-pointer"></button>
+              <button type="button" data-tint="yellow" title="Yellow" class="tint-swatch w-3.5 h-3.5 rounded-full border border-white/50 bg-amber-400 cursor-pointer"></button>
+              <button type="button" data-tint="orange" title="Orange" class="tint-swatch w-3.5 h-3.5 rounded-full border border-white/50 bg-orange-500 cursor-pointer"></button>
+              <button type="button" data-tint="pink" title="Pink" class="tint-swatch w-3.5 h-3.5 rounded-full border border-white/50 bg-pink-400 cursor-pointer"></button>
+              <button type="button" data-tint="violet" title="Violet" class="tint-swatch w-3.5 h-3.5 rounded-full border border-white/50 bg-violet-500 cursor-pointer"></button>
+              <button type="button" data-tint="emerald" title="Emerald" class="tint-swatch w-3.5 h-3.5 rounded-full border border-white/50 bg-emerald-400 cursor-pointer"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sliding Tab Content Area -->
+        <div class="px-2.5 pb-2">
+          <div class="card-texture border rounded-xl overflow-hidden">
+            <div class="slide-viewport">
+              <div id="slideTrack" class="slide-track">
+
+                <!-- PAGE 0: SELF -->
+                <div class="slide-page p-2 max-h-[196px] overflow-y-auto panel-scroll space-y-1 bg-transparent">
+                  <div class="glass-row border rounded-md px-2 py-1 flex items-center justify-between gap-2 transition">
+                    <span class="text-[10px] font-medium text-white truncate">Godmode</span>
+                    <label class="menu-switch">
+                      <input type="checkbox" data-control="Godmode" />
+                      <span class="menu-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="glass-row border rounded-md px-2 py-1 flex items-center justify-between gap-2 transition">
+                    <span class="text-[10px] font-medium text-white truncate">Supergodmode</span>
+                    <label class="menu-switch">
+                      <input type="checkbox" data-control="Supergodmode" />
+                      <span class="menu-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="glass-row border rounded-md px-2 py-1 flex items-center justify-between gap-2 transition">
+                    <span class="text-[10px] font-medium text-white truncate">Invisible</span>
+                    <label class="menu-switch">
+                      <input type="checkbox" data-control="Invisible" />
+                      <span class="menu-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="glass-row border rounded-md px-2 py-1 flex items-center justify-between gap-2 transition">
+                    <span class="text-[10px] font-medium text-white truncate">Noclip</span>
+                    <label class="menu-switch">
+                      <input type="checkbox" data-control="Noclip" />
+                      <span class="menu-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="glass-row border rounded-md px-2 py-1 flex items-center justify-between gap-2 transition">
+                    <span class="text-[10px] font-medium text-white truncate">Fast Run</span>
+                    <label class="menu-switch">
+                      <input type="checkbox" data-control="Fast Run" />
+                      <span class="menu-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="glass-row border rounded-md px-2 py-1 flex items-center justify-between gap-2 transition">
+                    <span class="text-[10px] font-medium text-white truncate">Infinite Stamina</span>
+                    <label class="menu-switch">
+                      <input type="checkbox" data-control="Infinite Stamina" />
+                      <span class="menu-slider"></span>
+                    </label>
+                  </div>
+
+                  <!-- Revive Slider + Heal / Script -->
+                  <div class="glass-row border rounded-md px-2 py-1.5 space-y-1 transition">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-semibold text-white">Revive</span>
+                      <span id="reviveSliderValue" class="text-[9px] font-semibold text-white/90 tabular-nums">50%</span>
+                    </div>
+                    <input
+                      id="reviveSlideRange"
+                      type="range"
+                      min="0"
+                      max="100"
+                      value="50"
+                      class="menu-range w-full"
+                    />
+                    <div class="flex items-center justify-end gap-1 pt-0.5">
+                      <button
+                        type="button"
+                        data-self-revive="Heal"
+                        class="self-revive-btn red-action-btn px-2 py-0.5 rounded-full border text-[9px] font-semibold transition cursor-pointer"
+                      >
+                        Heal
+                      </button>
+                      <button
+                        type="button"
+                        data-self-revive="Script"
+                        class="self-revive-btn red-action-btn px-2 py-0.5 rounded-full border text-[9px] font-semibold transition cursor-pointer"
+                      >
+                        Script
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Vehicle (Main) Controls -->
+                  <div class="glass-row border rounded-md px-2 py-1.5 space-y-1 transition">
+                    <div class="text-[9px] font-bold uppercase tracking-wider text-white/85">Vehicle</div>
+                    <div class="grid grid-cols-2 gap-1">
+                      <button
+                        type="button"
+                        data-vehicle-action="Full Repair"
+                        class="vehicle-action-btn red-action-btn px-2 py-1 rounded-md border text-[10px] font-semibold text-center transition cursor-pointer truncate"
+                      >
+                        Full Repair
+                      </button>
+
+                      <button
+                        type="button"
+                        data-vehicle-action="Full Ups"
+                        class="vehicle-action-btn red-action-btn px-2 py-1 rounded-md border text-[10px] font-semibold text-center transition cursor-pointer truncate"
+                      >
+                        Full Ups
+                      </button>
+
+                      <button
+                        type="button"
+                        data-vehicle-action="Clean"
+                        class="vehicle-action-btn red-action-btn px-2 py-1 rounded-md border text-[10px] font-semibold text-center transition cursor-pointer truncate"
+                      >
+                        Clean
+                      </button>
+
+                      <button
+                        type="button"
+                        data-vehicle-action="Burts Wheel"
+                        class="vehicle-action-btn red-action-btn px-2 py-1 rounded-md border text-[10px] font-semibold text-center transition cursor-pointer truncate"
+                      >
+                        Burts Wheel
+                      </button>
+
+                      <div class="glass-row border rounded-md px-2 py-1 flex items-center justify-between gap-1.5 transition">
+                        <span class="text-[10px] font-medium text-white truncate">Fly Car</span>
+                        <label class="menu-switch">
+                          <input type="checkbox" data-control="Fly Car" />
+                          <span class="menu-slider"></span>
+                        </label>
+                      </div>
+
+                      <div class="glass-row border rounded-md px-2 py-1 flex items-center justify-between gap-1.5 transition">
+                        <span class="text-[10px] font-medium text-white truncate">Turbo</span>
+                        <label class="menu-switch">
+                          <input type="checkbox" data-control="Turbo" />
+                          <span class="menu-slider"></span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      data-vehicle-action="Full Cosmic"
+                      class="vehicle-action-btn red-action-btn w-full px-2 py-1 rounded-md border text-[10px] font-semibold text-center transition cursor-pointer"
+                    >
+                      Full Cosmic
+                    </button>
+                  </div>
+                </div>
+
+                <!-- PAGE 1: ONLINE (2-Column Split Layout: Player List Left, Actions Right) -->
+                <div class="slide-page p-2 max-h-[196px] overflow-y-auto panel-scroll bg-transparent">
+                  <div class="grid grid-cols-12 gap-1.5 items-start">
+                    <!-- Left Column: Player List -->
+                    <div class="col-span-5 glass-row border rounded-lg p-1.5 space-y-1">
+                      <div class="flex items-center justify-between px-0.5">
+                        <span class="text-[9px] font-bold uppercase tracking-wider text-white/90">Players</span>
+                        <span id="playerCountBadge" class="text-[8px] font-semibold text-white/80">4</span>
+                      </div>
+                      <div id="onlinePlayerList" class="space-y-0.5 max-h-[146px] overflow-y-auto panel-scroll"></div>
+                    </div>
+
+                    <!-- Right Column: Selected Player Actions -->
+                    <div class="col-span-7 glass-row border rounded-lg p-1.5 space-y-1">
+                      <div class="flex items-center justify-between gap-1 pb-1 border-b border-white/15">
+                        <div class="min-w-0">
+                          <div id="selectedPlayerName" class="text-[10px] font-bold text-white truncate">Knoxx [101]</div>
+                          <div id="selectedPlayerMeta" class="text-[8px] text-white/75 truncate">ID 101 • Nearby</div>
+                        </div>
+                        <span class="text-[8px] font-semibold px-1.5 py-0.5 rounded bg-black/30 border border-white/15 text-white shrink-0">
+                          Target
+                        </span>
+                      </div>
+
+                      <div class="grid grid-cols-2 gap-1 pt-0.5">
+                        <button
+                          type="button"
+                          data-player-action="Spectate"
+                          class="player-action-btn red-action-btn px-1.5 py-1 rounded-md border text-[9px] font-semibold text-center transition cursor-pointer truncate"
+                        >
+                          Spectate
+                        </button>
+
+                        <button
+                          type="button"
+                          data-player-action="Teleport To"
+                          class="player-action-btn red-action-btn px-1.5 py-1 rounded-md border text-[9px] font-semibold text-center transition cursor-pointer truncate"
+                        >
+                          Teleport To
+                        </button>
+
+                        <button
+                          type="button"
+                          data-player-action="Heal"
+                          class="player-action-btn red-action-btn px-1.5 py-1 rounded-md border text-[9px] font-semibold text-center transition cursor-pointer truncate"
+                        >
+                          Heal
+                        </button>
+
+                        <button
+                          type="button"
+                          data-player-action="Revive"
+                          class="player-action-btn red-action-btn px-1.5 py-1 rounded-md border text-[9px] font-semibold text-center transition cursor-pointer truncate"
+                        >
+                          Revive
+                        </button>
+
+                        <button
+                          type="button"
+                          data-player-action="Freeze"
+                          class="player-action-btn red-action-btn px-1.5 py-1 rounded-md border text-[9px] font-semibold text-center transition cursor-pointer truncate"
+                        >
+                          Freeze
+                        </button>
+
+                        <button
+                          type="button"
+                          data-player-action="Bring"
+                          class="player-action-btn red-action-btn px-1.5 py-1 rounded-md border text-[9px] font-semibold text-center transition cursor-pointer truncate"
+                        >
+                          Bring
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- PAGE 2: COMBAT -->
+                <div class="slide-page p-2 max-h-[196px] overflow-y-auto panel-scroll space-y-1 bg-transparent">
+                  <div class="glass-row border rounded-md px-2 py-1 flex items-center justify-between gap-2 transition">
+                    <span class="text-[10px] font-medium text-white truncate">Aimbot</span>
+                    <label class="menu-switch">
+                      <input type="checkbox" data-control="Aimbot" />
+                      <span class="menu-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="glass-row border rounded-md px-2 py-1 flex items-center justify-between gap-2 transition">
+                    <span class="text-[10px] font-medium text-white truncate">Silent Aim</span>
+                    <label class="menu-switch">
+                      <input type="checkbox" data-control="Silent Aim" />
+                      <span class="menu-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="glass-row border rounded-md px-2 py-1 flex items-center justify-between gap-2 transition">
+                    <span class="text-[10px] font-medium text-white truncate">No Recoil</span>
+                    <label class="menu-switch">
+                      <input type="checkbox" data-control="No Recoil" />
+                      <span class="menu-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="glass-row border rounded-md px-2 py-1 flex items-center justify-between gap-2 transition">
+                    <span class="text-[10px] font-medium text-white truncate">Rapid Fire</span>
+                    <label class="menu-switch">
+                      <input type="checkbox" data-control="Rapid Fire" />
+                      <span class="menu-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="glass-row border rounded-md px-2 py-1 space-y-1 transition">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-medium text-white">FOV Radius</span>
+                      <span id="fovSliderValue" class="text-[9px] font-semibold text-white/90 tabular-nums">120</span>
+                    </div>
+                    <input
+                      id="fovSlideRange"
+                      type="range"
+                      min="20"
+                      max="360"
+                      value="120"
+                      class="menu-range w-full"
+                    />
+                  </div>
+                </div>
+
+                <!-- PAGE 3: TXMENU -->
+                <div class="slide-page p-2 max-h-[196px] overflow-y-auto panel-scroll space-y-1 bg-transparent">
+                  <div class="grid grid-cols-2 gap-1">
+                    <button
+                      type="button"
+                      data-tx-action="Heal All"
+                      class="tx-action-btn red-action-btn px-2 py-1 rounded-md border text-[10px] font-semibold text-center transition cursor-pointer truncate"
+                    >
+                      Heal All
+                    </button>
+
+                    <button
+                      type="button"
+                      data-tx-action="Revive All"
+                      class="tx-action-btn red-action-btn px-2 py-1 rounded-md border text-[10px] font-semibold text-center transition cursor-pointer truncate"
+                    >
+                      Revive All
+                    </button>
+
+                    <button
+                      type="button"
+                      data-tx-action="Bring All"
+                      class="tx-action-btn red-action-btn px-2 py-1 rounded-md border text-[10px] font-semibold text-center transition cursor-pointer truncate"
+                    >
+                      Bring All
+                    </button>
+
+                    <button
+                      type="button"
+                      data-tx-action="Clear Area"
+                      class="tx-action-btn red-action-btn px-2 py-1 rounded-md border text-[10px] font-semibold text-center transition cursor-pointer truncate"
+                    >
+                      Clear Area
+                    </button>
+                  </div>
+
+                  <div class="glass-row border rounded-md px-2 py-1 flex items-center justify-between gap-2 transition">
+                    <span class="text-[10px] font-medium text-white truncate">Staff Overlay</span>
+                    <label class="menu-switch">
+                      <input type="checkbox" data-control="Staff Overlay" />
+                      <span class="menu-slider"></span>
+                    </label>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        const root = document.documentElement;
+        const backdropToggleBtn = document.getElementById('backdropToggleBtn');
+        const statusToast = document.getElementById('statusToast');
+        const bannerGif = document.getElementById('bannerGif');
+        const bannerUrlInput = document.getElementById('bannerUrlInput');
+        const applyBannerUrlBtn = document.getElementById('applyBannerUrlBtn');
+        const bannerFileInput = document.getElementById('bannerFileInput');
+        const resetBannerBtn = document.getElementById('resetBannerBtn');
+        const activeTintLabel = document.getElementById('activeTintLabel');
+        const tintSwatches = document.querySelectorAll('.tint-swatch');
+
+        const topTabsViewport = document.getElementById('topTabsViewport');
+        const tabsScrollLeftBtn = document.getElementById('tabsScrollLeftBtn');
+        const tabsScrollRightBtn = document.getElementById('tabsScrollRightBtn');
+        const tabCards = document.querySelectorAll('.tab-card');
+        const slideTrack = document.getElementById('slideTrack');
+        const slideViewport = document.querySelector('.slide-viewport');
+
+        const reviveSlideRange = document.getElementById('reviveSlideRange');
+        const reviveSliderValue = document.getElementById('reviveSliderValue');
+        const reviveBtns = document.querySelectorAll('.self-revive-btn');
+
+        const fovSlideRange = document.getElementById('fovSlideRange');
+        const fovSliderValue = document.getElementById('fovSliderValue');
+
+        const onlinePlayerList = document.getElementById('onlinePlayerList');
+        const playerCountBadge = document.getElementById('playerCountBadge');
+        const selectedPlayerName = document.getElementById('selectedPlayerName');
+        const selectedPlayerMeta = document.getElementById('selectedPlayerMeta');
+
+        // Manual-click-only 11 transparent tint presets
+        const TINT_THEMES = {
+          white: {
+            label: 'White',
+            bg: 'rgba(255, 255, 255, 0.14)',
+            surface: 'rgba(255, 255, 255, 0.16)',
+            surfaceStrong: 'rgba(255, 255, 255, 0.25)',
+            row: 'rgba(255, 255, 255, 0.12)',
+            rowHover: 'rgba(255, 255, 255, 0.22)',
+            border: 'rgba(255, 255, 255, 0.36)',
+            accent: 'rgba(255, 255, 255, 0.78)',
+            veil: 'rgba(255, 255, 255, 0.12)'
+          },
+          red: {
+            label: 'Red',
+            bg: 'rgba(220, 38, 38, 0.20)',
+            surface: 'rgba(239, 68, 68, 0.22)',
+            surfaceStrong: 'rgba(248, 113, 113, 0.32)',
+            row: 'rgba(185, 28, 28, 0.18)',
+            rowHover: 'rgba(220, 38, 38, 0.28)',
+            border: 'rgba(248, 113, 113, 0.46)',
+            accent: 'rgba(254, 202, 202, 0.85)',
+            veil: 'rgba(220, 38, 38, 0.14)'
+          },
+          blue: {
+            label: 'Blue',
+            bg: 'rgba(37, 99, 235, 0.20)',
+            surface: 'rgba(59, 130, 246, 0.22)',
+            surfaceStrong: 'rgba(96, 165, 250, 0.32)',
+            row: 'rgba(29, 78, 216, 0.18)',
+            rowHover: 'rgba(37, 99, 235, 0.28)',
+            border: 'rgba(147, 197, 253, 0.46)',
+            accent: 'rgba(191, 219, 254, 0.85)',
+            veil: 'rgba(37, 99, 235, 0.14)'
+          },
+          green: {
+            label: 'Green',
+            bg: 'rgba(22, 163, 74, 0.20)',
+            surface: 'rgba(34, 197, 94, 0.22)',
+            surfaceStrong: 'rgba(74, 222, 128, 0.32)',
+            row: 'rgba(21, 128, 61, 0.18)',
+            rowHover: 'rgba(22, 163, 74, 0.28)',
+            border: 'rgba(134, 239, 172, 0.46)',
+            accent: 'rgba(187, 247, 208, 0.85)',
+            veil: 'rgba(22, 163, 74, 0.14)'
+          },
+          black: {
+            label: 'Black',
+            bg: 'rgba(9, 9, 11, 0.52)',
+            surface: 'rgba(24, 24, 27, 0.56)',
+            surfaceStrong: 'rgba(39, 39, 42, 0.68)',
+            row: 'rgba(15, 15, 18, 0.48)',
+            rowHover: 'rgba(39, 39, 42, 0.62)',
+            border: 'rgba(255, 255, 255, 0.24)',
+            accent: 'rgba(255, 255, 255, 0.72)',
+            veil: 'rgba(0, 0, 0, 0.24)'
+          },
+          gray: {
+            label: 'Gray',
+            bg: 'rgba(113, 113, 122, 0.26)',
+            surface: 'rgba(161, 161, 170, 0.26)',
+            surfaceStrong: 'rgba(212, 212, 216, 0.36)',
+            row: 'rgba(82, 82, 91, 0.24)',
+            rowHover: 'rgba(113, 113, 122, 0.34)',
+            border: 'rgba(228, 228, 231, 0.42)',
+            accent: 'rgba(244, 244, 245, 0.85)',
+            veil: 'rgba(113, 113, 122, 0.14)'
+          },
+          yellow: {
+            label: 'Yellow',
+            bg: 'rgba(234, 179, 8, 0.20)',
+            surface: 'rgba(250, 204, 21, 0.22)',
+            surfaceStrong: 'rgba(253, 224, 71, 0.32)',
+            row: 'rgba(202, 138, 4, 0.18)',
+            rowHover: 'rgba(234, 179, 8, 0.28)',
+            border: 'rgba(253, 224, 71, 0.48)',
+            accent: 'rgba(254, 249, 195, 0.88)',
+            veil: 'rgba(234, 179, 8, 0.14)'
+          },
+          orange: {
+            label: 'Orange',
+            bg: 'rgba(249, 115, 22, 0.20)',
+            surface: 'rgba(251, 146, 60, 0.22)',
+            surfaceStrong: 'rgba(253, 186, 116, 0.32)',
+            row: 'rgba(234, 88, 12, 0.18)',
+            rowHover: 'rgba(249, 115, 22, 0.28)',
+            border: 'rgba(253, 186, 116, 0.48)',
+            accent: 'rgba(255, 237, 213, 0.88)',
+            veil: 'rgba(249, 115, 22, 0.14)'
+          },
+          pink: {
+            label: 'Pink',
+            bg: 'rgba(244, 114, 182, 0.20)',
+            surface: 'rgba(244, 114, 182, 0.24)',
+            surfaceStrong: 'rgba(249, 168, 212, 0.34)',
+            row: 'rgba(219, 39, 119, 0.18)',
+            rowHover: 'rgba(244, 114, 182, 0.28)',
+            border: 'rgba(249, 168, 212, 0.48)',
+            accent: 'rgba(252, 231, 243, 0.88)',
+            veil: 'rgba(244, 114, 182, 0.14)'
+          },
+          violet: {
+            label: 'Violet',
+            bg: 'rgba(139, 92, 246, 0.22)',
+            surface: 'rgba(167, 139, 250, 0.24)',
+            surfaceStrong: 'rgba(196, 181, 253, 0.34)',
+            row: 'rgba(109, 40, 217, 0.20)',
+            rowHover: 'rgba(139, 92, 246, 0.30)',
+            border: 'rgba(196, 181, 253, 0.48)',
+            accent: 'rgba(237, 233, 254, 0.88)',
+            veil: 'rgba(139, 92, 246, 0.14)'
+          },
+          emerald: {
+            label: 'Emerald',
+            bg: 'rgba(16, 185, 129, 0.20)',
+            surface: 'rgba(52, 211, 153, 0.22)',
+            surfaceStrong: 'rgba(110, 231, 183, 0.32)',
+            row: 'rgba(5, 150, 105, 0.18)',
+            rowHover: 'rgba(16, 185, 129, 0.28)',
+            border: 'rgba(110, 231, 183, 0.48)',
+            accent: 'rgba(209, 250, 229, 0.88)',
+            veil: 'rgba(16, 185, 129, 0.14)'
+          }
+        };
+
+        const mockPlayers = [
+          { id: 101, name: 'Knoxx', role: 'Nearby' },
+          { id: 104, name: 'Okazaki', role: 'City' },
+          { id: 112, name: 'Dawgy', role: 'Legion' },
+          { id: 129, name: 'Cipher', role: 'Sandy' }
+        ];
+
+        let selectedPlayer = mockPlayers[0];
+        let toastTimer = null;
+        let lastObjectUrl = null;
+        const DEFAULT_BANNER_URL = 'https://i.ibb.co/N6qf2dtb/okazaki.gif';
+
+        function applyBannerSrc(src, labelText) {
+          if (!bannerGif || !src) return;
+          bannerGif.style.display = '';
+          bannerGif.src = src;
+          showStatus(labelText || 'Banner Updated');
+        }
+
+        if (applyBannerUrlBtn && bannerUrlInput) {
+          applyBannerUrlBtn.addEventListener('click', () => {
+            const url = bannerUrlInput.value.trim();
+            if (!url) {
+              showStatus('Enter banner URL');
+              return;
+            }
+            applyBannerSrc(url, 'Banner URL Set');
+          });
+
+          bannerUrlInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              applyBannerUrlBtn.click();
+            }
+          });
+        }
+
+        if (bannerFileInput) {
+          bannerFileInput.addEventListener('change', () => {
+            const file = bannerFileInput.files && bannerFileInput.files[0];
+            if (!file) return;
+            if (lastObjectUrl) {
+              URL.revokeObjectURL(lastObjectUrl);
+            }
+            lastObjectUrl = URL.createObjectURL(file);
+            applyBannerSrc(lastObjectUrl, 'Banner File Set');
+            bannerFileInput.value = '';
+          });
+        }
+
+        if (resetBannerBtn) {
+          resetBannerBtn.addEventListener('click', () => {
+            if (bannerUrlInput) bannerUrlInput.value = '';
+            applyBannerSrc(DEFAULT_BANNER_URL, 'Banner Reset');
+          });
+        }
+
+        function showStatus(msg) {
+          if (!statusToast) return;
+          statusToast.textContent = msg;
+          statusToast.style.opacity = '1';
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            statusToast.style.opacity = '0';
+          }, 1800);
+        }
+
+        function applyTint(tintKey) {
+          const theme = TINT_THEMES[tintKey] || TINT_THEMES.white;
+          root.style.setProperty('--tint-bg', theme.bg);
+          root.style.setProperty('--tint-surface', theme.surface);
+          root.style.setProperty('--tint-surface-strong', theme.surfaceStrong);
+          root.style.setProperty('--tint-row', theme.row);
+          root.style.setProperty('--tint-row-hover', theme.rowHover);
+          root.style.setProperty('--tint-border', theme.border);
+          root.style.setProperty('--tint-accent', theme.accent);
+          root.style.setProperty('--tint-veil', theme.veil);
+
+          if (activeTintLabel) {
+            activeTintLabel.textContent = `Tint: ${theme.label}`;
+          }
+
+          tintSwatches.forEach((btn) => {
+            btn.classList.toggle('active', btn.getAttribute('data-tint') === tintKey);
+          });
+        }
+
+        applyTint('white');
+
+        tintSwatches.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-tint');
+            applyTint(key);
+            showStatus(`Tint: ${TINT_THEMES[key]?.label || key}`);
+          });
+        });
+
+        if (backdropToggleBtn) {
+          backdropToggleBtn.addEventListener('click', () => {
+            const isChecker = document.body.classList.toggle('preview-checker');
+            backdropToggleBtn.textContent = isChecker ? 'Transparent' : 'Dark Check';
+          });
+        }
+
+        function slideToTab(index, tabName) {
+          if (!slideTrack) return;
+          const clamped = Math.max(0, Math.min(3, Number(index) || 0));
+
+          tabCards.forEach((card) => {
+            const matches = Number(card.getAttribute('data-index')) === clamped;
+            card.classList.toggle('active', matches);
+          });
+
+          slideTrack.style.transform = `translateX(-${clamped * 25}%)`;
+
+          if (topTabsViewport && tabCards[clamped]) {
+            const activeCard = tabCards[clamped];
+            const targetScroll =
+              activeCard.offsetLeft - (topTabsViewport.clientWidth - activeCard.clientWidth) / 2;
+            topTabsViewport.scrollTo({
+              left: Math.max(0, targetScroll),
+              behavior: 'smooth'
+            });
+          }
+
+          if (tabName) {
+            showStatus(`${tabName} Active`);
+          }
+        }
+
+        if (tabsScrollLeftBtn && topTabsViewport) {
+          tabsScrollLeftBtn.addEventListener('click', () => {
+            topTabsViewport.scrollBy({
+              left: -Math.max(90, topTabsViewport.clientWidth * 0.65),
+              behavior: 'smooth'
+            });
+          });
+        }
+
+        if (tabsScrollRightBtn && topTabsViewport) {
+          tabsScrollRightBtn.addEventListener('click', () => {
+            topTabsViewport.scrollBy({
+              left: Math.max(90, topTabsViewport.clientWidth * 0.65),
+              behavior: 'smooth'
+            });
+          });
+        }
+
+        // Support horizontal mouse-wheel scroll on the 3-tab strip
+        if (topTabsViewport) {
+          topTabsViewport.addEventListener(
+            'wheel',
+            (e) => {
+              if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.preventDefault();
+                topTabsViewport.scrollLeft += e.deltaY;
+              }
+            },
+            { passive: false }
+          );
+
+          // Support drag-to-scroll on the 3-tab strip
+          let isDraggingTabs = false;
+          let dragStartX = 0;
+          let dragStartScrollLeft = 0;
+
+          topTabsViewport.addEventListener('mousedown', (e) => {
+            isDraggingTabs = true;
+            dragStartX = e.pageX - topTabsViewport.offsetLeft;
+            dragStartScrollLeft = topTabsViewport.scrollLeft;
+          });
+
+          window.addEventListener('mouseup', () => {
+            isDraggingTabs = false;
+          });
+
+          topTabsViewport.addEventListener('mousemove', (e) => {
+            if (!isDraggingTabs) return;
+            e.preventDefault();
+            const x = e.pageX - topTabsViewport.offsetLeft;
+            const walk = (x - dragStartX) * 1.3;
+            topTabsViewport.scrollLeft = dragStartScrollLeft - walk;
+          });
+        }
+
+        // Support horizontal swipe/drag on content viewport to slide between pages
+        if (slideViewport) {
+          let touchStartX = 0;
+          slideViewport.addEventListener(
+            'touchstart',
+            (e) => {
+              if (e.touches && e.touches.length > 0) {
+                touchStartX = e.touches[0].clientX;
+              }
+            },
+            { passive: true }
+          );
+
+          slideViewport.addEventListener(
+            'touchend',
+            (e) => {
+              if (!e.changedTouches || e.changedTouches.length === 0) return;
+              const deltaX = e.changedTouches[0].clientX - touchStartX;
+              const currentActive = Array.from(tabCards).findIndex((c) => c.classList.contains('active'));
+              const baseIdx = currentActive >= 0 ? currentActive : 0;
+              if (deltaX < -36 && baseIdx < 3) {
+                slideToTab(baseIdx + 1, tabCards[baseIdx + 1]?.getAttribute('data-tab'));
+              } else if (deltaX > 36 && baseIdx > 0) {
+                slideToTab(baseIdx - 1, tabCards[baseIdx - 1]?.getAttribute('data-tab'));
+              }
+            },
+            { passive: true }
+          );
+        }
+
+        tabCards.forEach((card) => {
+          card.addEventListener('click', () => {
+            const idx = card.getAttribute('data-index');
+            const name = card.getAttribute('data-tab');
+            slideToTab(idx, name);
+          });
+        });
+
+        document.querySelectorAll('input[type="checkbox"][data-control]').forEach((input) => {
+          input.addEventListener('change', () => {
+            const label = input.getAttribute('data-control');
+            showStatus(`${label}: ${input.checked ? 'ON' : 'OFF'}`);
+          });
+        });
+
+        if (reviveSlideRange && reviveSliderValue) {
+          reviveSlideRange.addEventListener('input', () => {
+            reviveSliderValue.textContent = `${reviveSlideRange.value}%`;
+          });
+        }
+
+        reviveBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = btn.getAttribute('data-self-revive');
+            const pct = reviveSlideRange ? reviveSlideRange.value : '50';
+            showStatus(`Revive (${mode}) @ ${pct}%`);
+          });
+        });
+
+        document.querySelectorAll('.vehicle-action-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-vehicle-action');
+            showStatus(`Vehicle: ${action}`);
+          });
+        });
+
+        if (fovSlideRange && fovSliderValue) {
+          fovSlideRange.addEventListener('input', () => {
+            fovSliderValue.textContent = fovSlideRange.value;
+          });
+        }
+
+        document.querySelectorAll('.tx-action-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-tx-action');
+            showStatus(`TxMenu: ${action}`);
+          });
+        });
+
+        function renderPlayerSelection() {
+          if (selectedPlayerName) {
+            selectedPlayerName.textContent = `${selectedPlayer.name} [${selectedPlayer.id}]`;
+          }
+          if (selectedPlayerMeta) {
+            selectedPlayerMeta.textContent = `ID ${selectedPlayer.id} • ${selectedPlayer.role}`;
+          }
+          document.querySelectorAll('.player-item').forEach((el) => {
+            el.classList.toggle('selected', Number(el.getAttribute('data-id')) === selectedPlayer.id);
+          });
+        }
+
+        function renderPlayerList() {
+          if (!onlinePlayerList) return;
+          onlinePlayerList.innerHTML = '';
+          if (playerCountBadge) {
+            playerCountBadge.textContent = String(mockPlayers.length);
+          }
+
+          mockPlayers.forEach((p) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('data-id', String(p.id));
+            btn.className =
+              'player-item w-full text-left px-1.5 py-1 rounded border border-transparent hover:border-white/25 transition flex items-center justify-between gap-1 cursor-pointer';
+            if (p.id === selectedPlayer.id) {
+              btn.classList.add('selected');
+            }
+            btn.innerHTML = `
+              <span class="text-[9px] font-semibold text-white truncate">${p.name}</span>
+              <span class="text-[8px] text-white/75 shrink-0">[${p.id}]</span>
+            `;
+            btn.addEventListener('click', () => {
+              selectedPlayer = p;
+              renderPlayerSelection();
+              showStatus(`Target: ${p.name} [${p.id}]`);
+            });
+            onlinePlayerList.appendChild(btn);
+          });
+        }
+
+        document.querySelectorAll('.player-action-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-player-action');
+            showStatus(`${action} -> ${selectedPlayer.name} [${selectedPlayer.id}]`);
+          });
+        });
+
+        renderPlayerList();
+        renderPlayerSelection();
+      } catch (err) {
+        console.error('Menu preview error:', err);
+      }
+    })();
+  </script>
+</body>
+</html>
