@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OKAZAKI / DANCE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen w-full flex items-center justify-end pr-4 sm:pr-8">
+  <main id="danceMenu" class="dance-card overflow-hidden" aria-label="OKAZAKI DANCE Menu">
+    <!-- Top Banner -->
+    <header class="relative h-28 w-full overflow-hidden border-b border-red-500/25 bg-zinc-950">
+      <img
+        src="https://i.ibb.co/N6qf2dtb/okazaki.gif"
+        alt="OKAZAKI DANCE Banner"
+        onerror="this.onerror=null;this.src='https://placehold.co/600x200/18090c/ef4444?text=OKAZAKI+DANCE';"
+        class="h-full w-full object-cover opacity-65"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/30"></div>
+
+      <button
+        id="f9BadgeBtn"
+        type="button"
+        class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-black/75 hover:bg-red-950/80 border border-red-500/50 text-[10px] font-bold tracking-wider text-red-200 uppercase cursor-pointer"
+      >
+        F9 TOGGLE
+      </button>
+
+      <div class="relative z-10 h-full px-4 pb-2.5 flex flex-col justify-end items-center text-center">
+        <div class="text-lg font-black tracking-[0.22em] text-white/95 drop-shadow-[0_2px_12px_rgba(239,68,68,0.45)]">
+          OKAZAKI DANCE
+        </div>
+      </div>
+    </header>
+
+    <!-- Tabs Row -->
+    <nav id="danceTabs" aria-label="Menu Tabs" class="tab-strip flex items-center gap-1.5 px-3 py-2.5 overflow-x-auto border-b border-white/10 bg-black/40">
+      <button type="button" data-tab="main" class="dance-tab is-active shrink-0 px-3.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Main</button>
+      <button type="button" data-tab="self" class="dance-tab shrink-0 px-3.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Self</button>
+      <button type="button" data-tab="combat" class="dance-tab shrink-0 px-3.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Combat</button>
+      <button type="button" data-tab="online" class="dance-tab shrink-0 px-3.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Online</button>
+      <button type="button" data-tab="txmenu" class="dance-tab shrink-0 px-3.5 py-1 rounded-full text-xs font-semibold cursor-pointer">TxMenu</button>
+      <button type="button" data-tab="vehicle" class="dance-tab shrink-0 px-3.5 py-1 rounded-full text-xs font-semibold cursor-pointer">Vehicle</button>
+    </nav>
+
+    <!-- Thin red progress indicator bar -->
+    <div class="h-1 w-full bg-red-950/70">
+      <div id="tabProgress" class="h-full bg-red-500 transition-all duration-200" style="width: 38%;"></div>
+    </div>
+
+    <!-- Option Rows -->
+    <section id="danceRows" class="items-scroll px-3 py-2.5 space-y-2"></section>
+
+    <!-- Footer -->
+    <footer class="px-4 py-2.5 border-t border-white/10 bg-black/55 flex items-end justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-xs font-extrabold tracking-wider text-red-400 uppercase truncate">
+          OKAZAKI / DANCE
+        </div>
+        <div class="text-[10px] text-zinc-400 truncate">
+          CREATED BY: <span class="text-zinc-200 font-medium">Knoxxdawgz</span>
+        </div>
+      </div>
+
+      <div class="text-right shrink-0 leading-tight">
+        <div class="text-[10px] text-zinc-300">↑ ↓ Move • Enter Toggle</div>
+        <button id="f9CloseBtn" type="button" class="text-[10px] font-semibold text-red-400 hover:text-red-300 cursor-pointer">
+          F9 Close
+        </button>
+      </div>
+    </footer>
+  </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
